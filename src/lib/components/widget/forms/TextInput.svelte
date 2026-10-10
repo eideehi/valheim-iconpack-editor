@@ -115,6 +115,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .input-container {
     @apply relative flex flex-col gap-y-0.5;
   }
@@ -128,7 +130,7 @@
   }
 
   .input-row {
-    @apply relative flex rounded border-2 border-base-color;
+    @apply relative flex rounded-sm border-2 border-base-color;
   }
 
   .input-row:hover {
@@ -144,7 +146,7 @@
   }
 
   .input {
-    @apply flex-grow p-2;
+    @apply grow p-2;
   }
 
   .input-container.disabled .input {
@@ -170,6 +172,6 @@
   }
 
   .help-button {
-    @apply absolute right-0 top-0 text-xl opacity-50;
+    @apply absolute top-0 right-0 text-xl opacity-50;
   }
 </style>

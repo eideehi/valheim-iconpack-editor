@@ -21,6 +21,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .file {
     @apply inline-flex items-center gap-x-1 whitespace-pre;
   }

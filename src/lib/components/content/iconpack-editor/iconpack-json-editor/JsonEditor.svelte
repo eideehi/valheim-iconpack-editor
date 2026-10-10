@@ -42,8 +42,10 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .editor-wrapper {
-    @apply flex h-full flex-grow flex-col items-center overflow-y-auto;
+    @apply flex h-full grow flex-col items-center overflow-y-auto;
   }
 
   .editor {

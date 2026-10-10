@@ -111,12 +111,14 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .drop-zone {
     @apply flex h-full w-full items-center justify-center;
   }
 
   .message-wrapper {
-    @apply m-8 flex items-center justify-center rounded border-2 border-dashed border-base-color bg-base-color px-16 py-8;
+    @apply m-8 flex items-center justify-center rounded-sm border-2 border-dashed border-base-color bg-base-color px-16 py-8;
   }
 
   .load-iconpack {
@@ -132,7 +134,7 @@
   }
 
   .load-button {
-    @apply flex cursor-pointer items-center justify-center gap-x-1 rounded border-2 border-base-color px-2 py-1.5 font-bold text-base-color;
+    @apply flex cursor-pointer items-center justify-center gap-x-1 rounded-sm border-2 border-base-color px-2 py-1.5 font-bold text-base-color;
   }
 
   .load-button:hover {

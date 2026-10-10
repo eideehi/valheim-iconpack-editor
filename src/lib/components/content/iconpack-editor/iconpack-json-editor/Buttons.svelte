@@ -44,6 +44,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .buttons {
     @apply flex flex-col gap-2.5;
   }

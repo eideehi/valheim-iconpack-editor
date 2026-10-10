@@ -80,6 +80,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .sprite-editor {
     @apply flex flex-col gap-2.5;
   }

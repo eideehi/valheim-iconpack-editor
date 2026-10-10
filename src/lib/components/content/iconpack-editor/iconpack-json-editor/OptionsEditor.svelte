@@ -84,6 +84,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .options-editor {
     @apply flex flex-col gap-2.5;
   }

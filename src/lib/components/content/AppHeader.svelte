@@ -17,12 +17,14 @@
 </header>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .app-header {
     @apply relative z-10 flex shrink-0 items-center justify-between gap-6 border-b border-base-color px-6 py-3;
   }
 
   .title {
-    @apply whitespace-nowrap text-lg font-bold;
+    @apply text-lg font-bold whitespace-nowrap;
   }
 
   .actions {

@@ -1,6 +1,7 @@
 import { resolve } from "path";
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import tailwindcss from "@tailwindcss/vite";
 import icons from "unplugin-icons/vite";
 
 const root = import.meta.dirname;
@@ -16,7 +17,7 @@ export default defineConfig(({ mode }) => {
         "~lodash": `${resolve(root, "src", "lib", "lodash")}`,
       },
     },
-    plugins: [svelte(), icons({ compiler: "svelte" })],
+    plugins: [tailwindcss(), svelte(), icons({ compiler: "svelte" })],
     build: {
       rolldownOptions: {
         output: {

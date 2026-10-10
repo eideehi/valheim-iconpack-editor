@@ -42,12 +42,14 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .language-select {
     @apply relative flex items-center justify-center;
   }
 
   .languages {
-    @apply absolute left-1/2 top-full mt-3 flex w-max -translate-x-1/2 flex-col gap-0.5 rounded border-2 border-base-color bg-base-color p-2 text-lg shadow;
+    @apply absolute top-full left-1/2 mt-3 flex w-max -translate-x-1/2 flex-col gap-0.5 rounded-sm border-2 border-base-color bg-base-color p-2 text-lg shadow-sm;
   }
 
   .languages:not(.active) {
@@ -55,11 +57,11 @@
   }
 
   .language {
-    @apply rounded p-1.5;
+    @apply rounded-sm p-1.5;
   }
 
   .language:hover {
-    @apply bg-dark bg-opacity-50;
+    @apply bg-dark/50;
   }
 
   .language.current {

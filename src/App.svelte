@@ -25,6 +25,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .valheim-iconpack-editor {
     @apply flex h-[100vh] w-[100vw] flex-col;
   }

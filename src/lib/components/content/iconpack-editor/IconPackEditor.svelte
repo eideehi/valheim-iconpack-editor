@@ -180,7 +180,9 @@
 <ConfirmDialog bind:this={confirmDialog} />
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .iconpack-editor {
-    @apply flex h-full w-full select-none overflow-hidden;
+    @apply flex h-full w-full overflow-hidden select-none;
   }
 </style>

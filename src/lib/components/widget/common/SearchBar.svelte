@@ -35,6 +35,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .search {
     @apply flex items-center;
   }
@@ -44,7 +46,7 @@
   }
 
   .input {
-    @apply flex-grow px-1;
+    @apply grow px-1;
   }
 
   .clear-button {

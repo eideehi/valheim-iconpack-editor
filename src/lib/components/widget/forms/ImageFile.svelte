@@ -215,6 +215,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .image-file {
     @apply relative flex flex-col gap-y-0.5;
   }
@@ -224,15 +226,15 @@
   }
 
   .select-area {
-    @apply select-none rounded border-2 border-dashed border-base-color px-8 py-8 text-center text-lg;
+    @apply rounded-sm border-2 border-dashed border-base-color px-8 py-8 text-center text-lg select-none;
   }
 
   .browse {
-    @apply inline-block cursor-pointer rounded bg-ui-blue px-3 py-1.5 font-bold text-ui-white;
+    @apply inline-block cursor-pointer rounded-sm bg-ui-blue px-3 py-1.5 font-bold text-ui-white;
   }
 
   .image-data {
-    @apply relative flex gap-4 rounded border-2 border-base-color;
+    @apply relative flex gap-4 rounded-sm border-2 border-base-color;
   }
 
   .sub-directory > span {
@@ -244,11 +246,11 @@
   }
 
   .clear-button {
-    @apply absolute right-2 top-2 cursor-pointer;
+    @apply absolute top-2 right-2 cursor-pointer;
   }
 
   .preview {
-    @apply absolute left-1/2 top-1/2 flex h-fit w-fit -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center;
+    @apply absolute top-1/2 left-1/2 flex h-fit w-fit -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center;
   }
 
   .preview > img {
@@ -256,7 +258,7 @@
   }
 
   .data {
-    @apply grid flex-grow grid-cols-[max-content_1fr] items-center gap-2 p-4;
+    @apply grid grow grid-cols-[max-content_1fr] items-center gap-2 p-4;
   }
 
   .data-entry {
@@ -264,7 +266,7 @@
   }
 
   .data-entry > input {
-    @apply rounded border border-base-color px-2 py-1;
+    @apply rounded-sm border border-base-color px-2 py-1;
   }
 
   .error {
@@ -272,7 +274,7 @@
   }
 
   .help-button {
-    @apply absolute right-0 top-0 text-xl opacity-50;
+    @apply absolute top-0 right-0 text-xl opacity-50;
   }
 
   .image-file:hover > .help-button,

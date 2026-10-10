@@ -42,8 +42,10 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .export-iconpack > button {
-    @apply flex items-center gap-2 whitespace-nowrap rounded border border-base-color px-3 py-1 text-sm font-bold;
+    @apply flex items-center gap-2 rounded-sm border border-base-color px-3 py-1 text-sm font-bold whitespace-nowrap;
   }
 
   .export-iconpack > button:hover {
@@ -55,6 +57,6 @@
   }
 
   .download {
-    @apply absolute -left-[128px] -top-[128px];
+    @apply absolute -top-[128px] -left-[128px];
   }
 </style>

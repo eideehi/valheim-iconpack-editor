@@ -60,12 +60,14 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .json-view {
     @apply flex w-[clamp(17rem,20vw,20rem)] min-w-[clamp(17rem,20vw,20rem)] flex-col overflow-auto;
   }
 
   .search-wrapper {
-    @apply m-1.5 rounded border-2 border-base-color p-1;
+    @apply m-1.5 rounded-sm border-2 border-base-color p-1;
   }
 
   .search-wrapper:hover {
@@ -81,7 +83,7 @@
   }
 
   .entry-wrapper {
-    @apply rounded border-2 border-transparent p-0.5;
+    @apply rounded-sm border-2 border-transparent p-0.5;
   }
 
   .entry-wrapper.selected {

@@ -13,11 +13,13 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .file-tree {
     @apply flex w-[clamp(17rem,20vw,20rem)] min-w-[clamp(17rem,20vw,20rem)] flex-col overflow-auto;
   }
 
   .files {
-    @apply h-full select-none whitespace-nowrap px-6 pb-4;
+    @apply h-full px-6 pb-4 whitespace-nowrap select-none;
   }
 </style>

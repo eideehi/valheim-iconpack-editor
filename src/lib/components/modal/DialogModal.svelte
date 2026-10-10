@@ -42,15 +42,17 @@
 {/if}
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .outside {
     @apply flex h-full w-full items-center justify-center bg-black/10;
   }
 
   .dialog {
-    @apply relative w-[clamp(30rem,50vw,50rem)] rounded border-2 border-base-color bg-base-color px-10 py-6;
+    @apply relative w-[clamp(30rem,50vw,50rem)] rounded-sm border-2 border-base-color bg-base-color px-10 py-6;
   }
 
   .close-button {
-    @apply absolute right-1.5 top-1.5 text-2xl;
+    @apply absolute top-1.5 right-1.5 text-2xl;
   }
 </style>

@@ -76,7 +76,9 @@
 {/if}
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .modal-container {
-    @apply absolute left-0 top-0 z-50 h-[100vh] w-[100vw];
+    @apply absolute top-0 left-0 z-50 h-[100vh] w-[100vw];
   }
 </style>

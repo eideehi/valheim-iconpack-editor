@@ -16,6 +16,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .start-page {
     @apply mx-auto flex h-full w-[clamp(20rem,60vw,54rem)] flex-col justify-between;
   }

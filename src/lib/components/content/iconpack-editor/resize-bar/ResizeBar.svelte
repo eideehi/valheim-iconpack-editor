@@ -59,8 +59,10 @@
 {/if}
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .resize-bar {
-    @apply flex h-full w-1.5 min-w-[0.375rem] cursor-ew-resize select-none justify-center;
+    @apply flex h-full w-1.5 min-w-[0.375rem] cursor-ew-resize justify-center select-none;
   }
 
   .resize-bar > .vertical-border {

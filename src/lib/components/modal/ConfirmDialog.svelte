@@ -66,12 +66,14 @@
 </DialogModal>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .confirm-dialog {
     @apply flex flex-col gap-6;
   }
 
   .message {
-    @apply whitespace-pre-wrap break-words;
+    @apply break-words whitespace-pre-wrap;
   }
 
   .buttons {

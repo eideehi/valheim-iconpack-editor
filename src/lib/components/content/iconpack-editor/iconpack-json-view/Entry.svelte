@@ -51,6 +51,8 @@
 </button>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .entry {
     @apply flex items-center gap-2.5;
   }

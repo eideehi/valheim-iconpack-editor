@@ -1,6 +1,22 @@
-@tailwind base;
+@layer theme, base, components, utilities;
+
+/* The reset goes before Tailwind's preflight in the base layer, so utilities still override it. */
+@import "the-new-css-reset/css/reset.css" layer(base);
+@import "tailwindcss" source(none);
+@import "./theme.css";
+@source "../../**/*.{js,ts,svelte}";
 
 @layer base {
+  /* Tailwind v3 preflight rules that v4 dropped; without them the reset's `cursor: revert` wins. */
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  :disabled {
+    cursor: default;
+  }
+
   html {
     @apply font-serif font-normal antialiased;
     font-synthesis: none;
@@ -11,6 +27,3 @@
     @apply overflow-hidden bg-base-color text-base text-base-color;
   }
 }
-
-@tailwind components;
-@tailwind utilities;

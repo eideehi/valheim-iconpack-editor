@@ -17,8 +17,10 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .convert-to-thunderstore {
-    @apply flex items-center justify-center rounded p-0.5;
+    @apply flex items-center justify-center rounded-sm p-0.5;
   }
 
   .convert-to-thunderstore.active {

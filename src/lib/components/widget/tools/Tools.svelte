@@ -15,6 +15,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .tools {
     @apply flex items-center justify-center gap-4 text-xl;
   }

@@ -54,6 +54,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .checkbox {
     @apply relative;
   }
@@ -73,6 +75,6 @@
   }
 
   .help-button {
-    @apply absolute right-0 top-0 text-xl opacity-50;
+    @apply absolute top-0 right-0 text-xl opacity-50;
   }
 </style>

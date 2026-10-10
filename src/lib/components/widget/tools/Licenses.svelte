@@ -72,6 +72,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .licenses {
     @apply flex items-center justify-center;
   }
@@ -81,7 +83,7 @@
   }
 
   .close-button {
-    @apply fixed right-10 top-2.5 rounded-full bg-base-color text-3xl;
+    @apply fixed top-2.5 right-10 rounded-full bg-base-color text-3xl;
   }
 
   .license-list {

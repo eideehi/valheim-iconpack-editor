@@ -46,6 +46,8 @@
 </div>
 
 <style lang="postcss">
+  @reference "@/assets/styles/app.css";
+
   .create-iconpack {
     @apply flex flex-col gap-y-4;
   }
