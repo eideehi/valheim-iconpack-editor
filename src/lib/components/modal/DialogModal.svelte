@@ -4,6 +4,7 @@
   import CloseIcon from "~icons/mingcute/close-circle-line";
 
   export let id: string;
+  export let label: string;
 
   let dialog: HTMLElement;
 
@@ -20,7 +21,7 @@
 </script>
 
 {#if id}
-  <Modal {id}>
+  <Modal {id} {label}>
     <!-- svelte-ignore a11y-click-events-have-key-events -->
     <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div class="outside" on:click={clickOutside}>
@@ -49,7 +50,7 @@
   }
 
   .dialog {
-    @apply relative w-[clamp(30rem,50vw,50rem)] rounded-sm border-2 border-base-color bg-base-color px-10 py-6;
+    @apply relative max-h-[95vh] w-[clamp(30rem,50vw,50rem)] max-w-[95vw] overflow-auto rounded-sm border-2 border-base-color bg-base-color px-10 py-6;
   }
 
   .close-button {

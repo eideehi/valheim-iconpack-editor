@@ -1,59 +1,64 @@
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
-
   export let ref: Nullable<HTMLElement>;
   export let positiveDirection: "left" | "right";
 
-  const left = positiveDirection === "left";
-  const right = !left;
+  import { t } from "@/lib/i18n";
+  const right = positiveDirection === "right";
+  let percent = 0;
+  let baseX = 0;
+  let baseW = 0;
 
-  let dragged = false;
-  let baseX = -1;
-  let baseW = -1;
-
-  function dragStart(event: MouseEvent): void {
-    if (!ref) return;
-    dragged = true;
-    baseX = event.clientX;
-    baseW = ref.clientWidth;
+  function observeWidth(node: HTMLElement) {
+    const panel = ref;
+    const parent = node.parentElement;
+    if (!panel || !parent) return;
+    const observer = new ResizeObserver(() => {
+      percent = Math.round((100 * panel.offsetWidth) / parent.clientWidth);
+    });
+    observer.observe(panel);
+    observer.observe(parent);
+    return { destroy: () => observer.disconnect() };
   }
 
-  function dragging(event: MouseEvent): void {
-    if (!ref) return;
-    if (!dragged) return;
+  function resize(width: number): void {
+    if (ref) ref.style.width = Math.max(0, width) + "px";
+  }
 
-    let movementX = event.movementX;
-    if (movementX === 0) return;
+  function dragStart(event: PointerEvent & { currentTarget: HTMLElement }): void {
+    if (!ref || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    baseX = event.clientX;
+    baseW = ref.offsetWidth;
+  }
 
-    if (positiveDirection === "right") {
-      let w = baseW + (event.clientX - baseX);
-      ref.style.width = `${w}px`;
-      ref.style.minWidth = `${w}px`;
-    } else if (positiveDirection === "left") {
-      let w = baseW + (baseX - event.clientX);
-      ref.style.width = `${w}px`;
-      ref.style.minWidth = `${w}px`;
+  function dragging(event: PointerEvent & { currentTarget: HTMLElement }): void {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      resize(baseW + (event.clientX - baseX) * (right ? 1 : -1));
     }
   }
 
-  function dragEnd(): void {
-    dragged = false;
+  function onKeyDown(event: KeyboardEvent): void {
+    if (!ref || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    resize(ref.offsetWidth + ((event.key === "ArrowRight") === right ? 16 : -16));
   }
-
-  onMount(() => {
-    document.addEventListener("mouseup", dragEnd);
-    document.addEventListener("mousemove", dragging);
-  });
-
-  onDestroy(() => {
-    document.removeEventListener("mouseup", dragEnd);
-    document.removeEventListener("mousemove", dragging);
-  });
 </script>
 
 {#if ref}
-  <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <div class="resize-bar" class:left class:right on:mousedown={dragStart}>
+  <!-- A focusable separator is an adjustable window splitter. -->
+  <!-- svelte-ignore a11y-no-noninteractive-tabindex a11y-no-noninteractive-element-interactions -->
+  <div
+    class="resize-bar"
+    role="separator"
+    aria-orientation="vertical"
+    aria-valuenow={percent}
+    aria-label={$t(right ? "iconpack-editor.resize-files" : "iconpack-editor.resize-entries")}
+    use:observeWidth
+    tabindex="0"
+    on:pointerdown={dragStart}
+    on:pointermove={dragging}
+    on:keydown={onKeyDown}
+  >
     <div class="vertical-border"></div>
   </div>
 {/if}
@@ -62,7 +67,7 @@
   @reference "@/assets/styles/app.css";
 
   .resize-bar {
-    @apply flex h-full w-1.5 min-w-[0.375rem] cursor-ew-resize justify-center select-none;
+    @apply flex h-full w-1.5 shrink-0 cursor-ew-resize touch-none justify-center;
   }
 
   .resize-bar > .vertical-border {

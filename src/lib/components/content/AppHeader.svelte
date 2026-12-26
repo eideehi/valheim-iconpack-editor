@@ -3,6 +3,7 @@
   import Tools from "#/widget/tools/Tools.svelte";
   import ExportButton from "#/content/iconpack-editor/files-view/ExportButton.svelte";
 
+  export let dirty: boolean;
   export let files: Nullable<VirtualDirectory>;
 </script>
 
@@ -11,7 +12,7 @@
   <div class="actions">
     <Tools />
     {#if files != null}
-      <ExportButton {files} />
+      <ExportButton {files} {dirty} />
     {/if}
   </div>
 </header>

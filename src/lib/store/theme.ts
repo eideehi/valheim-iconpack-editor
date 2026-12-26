@@ -2,28 +2,23 @@ import { writable } from "svelte/store";
 
 export type Theme = "dark" | "light";
 
-export const theme = writable<Theme>();
+export const theme = writable<Theme>(initialTheme());
 
-let _theme: Theme;
-{
-  const _value = localStorage.getItem("theme");
-  if (!_value || (_value !== "dark" && _value !== "light")) {
-    _theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  } else {
-    _theme = _value;
+function initialTheme(): Theme {
+  try {
+    const stored = localStorage.getItem("theme");
+    if (stored === "dark" || stored === "light") return stored;
+  } catch {
+    // Storage can be blocked even when reading preferences.
   }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 theme.subscribe((value) => {
-  if (!value) {
-    return;
-  }
-  localStorage.setItem("theme", value);
-  if (value === "dark") {
-    document.documentElement.classList.add("dark");
-  } else {
-    document.documentElement.classList.remove("dark");
+  document.documentElement.classList.toggle("dark", value === "dark");
+  try {
+    localStorage.setItem("theme", value);
+  } catch {
+    // Keep the chosen theme for this session.
   }
 });
-
-theme.set(_theme);

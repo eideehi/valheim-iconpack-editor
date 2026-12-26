@@ -1,9 +1,6 @@
 <script lang="ts">
   import type { VirtualFile } from "@/lib/utils/virtual-file-system";
-  import type {
-    AutomaticsIconPackJson,
-    AutomaticsJsonEntry,
-  } from "@/lib/utils/automatics-iconpack";
+  import type { AutomaticsJsonEntry } from "@/lib/utils/automatics-iconpack";
   import type { JsonEditorContext } from "./context";
   import TargetEditor from "./TargetEditor.svelte";
   import SpriteEditor from "./SpriteEditor.svelte";
@@ -14,10 +11,12 @@
   import { setContext } from "svelte";
   import { jsonEditorContextKey } from "./context";
 
-  export let json: AutomaticsIconPackJson;
+  export let overwrite: boolean;
   export let entry: AutomaticsJsonEntry;
   export let spriteFile: Nullable<VirtualFile>;
 
+  export let pending = false;
+  let ready = false;
   const isOverwrite = writable(false);
   const isValid = writable(false);
 
@@ -27,15 +26,15 @@
   });
 
   $: {
-    isOverwrite.set(json.some(iconpack.isTargetEqual(entry)));
-    isValid.set(iconpack.isValidJsonEntry(entry) && spriteFile != null);
+    isOverwrite.set(overwrite);
+    isValid.set(iconpack.isValidJsonEntry(entry) && spriteFile != null && ready);
   }
 </script>
 
 <div class="editor-wrapper">
   <div class="editor">
     <TargetEditor bind:entry />
-    <SpriteEditor bind:entry bind:spriteFile />
+    <SpriteEditor bind:pending bind:ready bind:entry bind:spriteFile />
     <OptionsEditor bind:entry {spriteFile} />
     <Buttons />
   </div>
@@ -45,7 +44,7 @@
   @reference "@/assets/styles/app.css";
 
   .editor-wrapper {
-    @apply flex h-full grow flex-col items-center overflow-y-auto;
+    @apply flex h-full min-w-0 grow flex-col items-center overflow-y-auto;
   }
 
   .editor {

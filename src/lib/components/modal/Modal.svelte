@@ -14,8 +14,9 @@
   import { modal } from "@/lib/store/modal";
 
   export let id = "";
+  export let label: string;
 
-  let container: HTMLElement;
+  let container: HTMLDialogElement;
   let visible = false;
   let onCloseCallback: Nullable<Callback>;
 
@@ -29,7 +30,7 @@
   }
 
   export function open(onClose?: Callback): void {
-    removeFromStack();
+    if (visible) return;
     openStack.push(id);
     visible = true;
     modal.set("show");
@@ -37,9 +38,11 @@
   }
 
   export function close(): void {
-    removeFromStack();
+    if (!visible) return;
     visible = false;
-    modal.set("hidden");
+    container?.close();
+    removeFromStack();
+    modal.set(openStack.length ? "show" : "hidden");
     const callback = onCloseCallback;
     onCloseCallback = null;
     if (callback != null) {
@@ -47,38 +50,35 @@
     }
   }
 
-  function onKeyDown(event: KeyboardEvent): void {
-    if (!visible || event.key !== "Escape" || event.defaultPrevented) return;
-    if (openStack[openStack.length - 1] !== id) return;
-    event.preventDefault();
-    close();
-  }
-
   modals[id] = { open, close };
 
-  $: if (visible && container) {
-    container.parentNode?.removeChild(container);
-    document.body.append(container);
-  }
+  $: if (visible && container && !container.open) container.showModal();
 
   onDestroy(() => {
-    if (visible) removeFromStack();
+    close();
     delete modals[id];
   });
 </script>
 
-<svelte:window on:keydown={onKeyDown} />
-
 {#if visible}
-  <div class="modal-container" bind:this={container}>
+  <dialog
+    class="modal-container"
+    aria-label={label}
+    bind:this={container}
+    on:cancel|self|preventDefault={close}
+  >
     <slot />
-  </div>
+  </dialog>
 {/if}
 
 <style lang="postcss">
   @reference "@/assets/styles/app.css";
 
   .modal-container {
-    @apply absolute top-0 left-0 z-50 h-[100vh] w-[100vw];
+    @apply fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-0 text-base-color;
+  }
+
+  .modal-container::backdrop {
+    background: transparent;
   }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import i18next from "i18next";
   import { language, t } from "@/lib/i18n";
   import { clickOutside } from "@/lib/directive";
   import LanguageIcon from "~icons/mdi/translate";
@@ -7,18 +8,44 @@
   type Language = (typeof languages)[number];
 
   let active = false;
+  let trigger: HTMLButtonElement;
 
   function setActive(newValue: boolean): void {
     active = newValue;
   }
 
   function changeLanguage(newLanguage: Language): void {
-    language.set(newLanguage);
+    void i18next.changeLanguage(newLanguage);
     setActive(false);
+    trigger.focus();
   }
 </script>
 
-<div class="language-select" use:clickOutside={() => setActive(false)}>
+<svelte:window
+  on:keydown={(event) => {
+    if (active && event.key === "Escape") {
+      setActive(false);
+      trigger.focus();
+    }
+  }}
+/>
+
+<div
+  class="language-select"
+  on:focusout={(event) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActive(false);
+  }}
+  use:clickOutside={() => setActive(false)}
+>
+  <button
+    bind:this={trigger}
+    aria-expanded={active}
+    on:click={() => setActive(!active)}
+    aria-label={$t("tools.language")}
+    title={$t("tools.language")}
+  >
+    <LanguageIcon />
+  </button>
   <div class="languages" class:active>
     {#each languages as lang (lang)}
       {@const current = $language === lang}
@@ -32,13 +59,6 @@
       </button>
     {/each}
   </div>
-  <button
-    on:click={() => setActive(!active)}
-    aria-label={$t("tools.language")}
-    title={$t("tools.language")}
-  >
-    <LanguageIcon />
-  </button>
 </div>
 
 <style lang="postcss">

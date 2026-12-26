@@ -19,6 +19,7 @@
     placeholder?: Nullable<string>;
     max?: Nullable<number>;
     min?: Nullable<number>;
+    integer?: boolean;
     step?: Nullable<number>;
     help?: Nullable<string>;
   } = {};
@@ -27,7 +28,9 @@
   const dispatch = createEventDispatcher();
 
   let textValue: string;
-  $: textValue = value == null ? "" : value.toString();
+  let editing = false;
+  let changed = false;
+  $: if (!editing) textValue = value == null ? "" : value.toString();
 
   let min: number;
   $: min = options.min != null ? options.min : 0;
@@ -44,45 +47,45 @@
     return decimal;
   };
 
+  function update(next: Nullable<number>): void {
+    value = next;
+    dispatch("change", { value });
+  }
+
   function validate(event: Event): void {
-    let target = event.target;
-    if (target instanceof HTMLInputElement) {
-      if (target.value === "-") {
-        return;
-      }
-      if (/^-?\d+(\.(\d+)?)?$/g.test(target.value)) {
-        const decimal = new Decimal(target.value);
-        if (decimal.gte(min) && decimal.lte(max)) {
-          value = decimal.toNumber();
-          dispatch("change", { value });
-        }
-      } else {
-        target.value = target.value.slice(0, -1);
-        textValue = target.value;
-        if (_.isEmpty(textValue)) {
-          value = null;
-          dispatch("change", { value });
-        }
-      }
+    const input = event.currentTarget as HTMLInputElement;
+    const next = input.value;
+    const pattern = options.integer ? /^\d*$/ : /^\d*\.?\d*$/;
+    if (!pattern.test(next)) {
+      input.value = textValue;
+      return;
+    }
+    changed = true;
+    textValue = next;
+    if (!next) update(null);
+    else if (next !== ".") {
+      const number = Number(next);
+      if (number >= min && number <= max) update(number);
     }
   }
 
   function commit(): void {
-    if (/^-?\d+(\.(\d+)?)?$/.test(textValue)) {
-      value = clamp(new Decimal(textValue)).toNumber();
+    if (!changed) return;
+    changed = false;
+    if (textValue && textValue !== ".") {
+      update(clamp(new Decimal(textValue)).toNumber());
     }
     textValue = value == null ? "" : value.toString();
-    dispatch("change", { value });
   }
 
   function clear(): void {
-    value = null;
-    dispatch("change", { value });
+    textValue = "";
+    update(null);
   }
 
   function stepValue(increment: boolean): void {
     if (value == null) {
-      value = step;
+      value = increment ? Math.max(min, step) : min;
     } else if (increment) {
       value = clamp(new Decimal(value).plus(step)).toNumber();
     } else {
@@ -97,7 +100,7 @@
 <div class="number-input">
   {#if label}
     <div class="label-row">
-      <span class="label">{label}</span>
+      <label class="label" for={id}>{label}</label>
       {#if options.required}
         <span class="required"> {$t("forms.common.required-mark")} </span>
       {/if}
@@ -106,11 +109,19 @@
   <div class="input-row">
     <div class="input-container">
       <input
-        bind:value={textValue}
+        {id}
+        value={textValue}
         class="input"
-        inputmode="decimal"
+        inputmode={options.integer ? "numeric" : "decimal"}
         on:input={validate}
-        on:blur={commit}
+        on:focus={() => (editing = true)}
+        on:blur={() => {
+          editing = false;
+          commit();
+        }}
+        on:keydown={(event) => {
+          if (event.key === "Enter") commit();
+        }}
         type="text"
       />
       {#if options.placeholder && !textValue}
@@ -204,7 +215,7 @@
   }
 
   .placeholder {
-    @apply pointer-events-none absolute p-2 opacity-40;
+    @apply pointer-events-none absolute inset-x-0 truncate p-2 pr-8 text-sm;
   }
 
   .clear-button {

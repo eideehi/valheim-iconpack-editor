@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { VirtualDirectory } from "@/lib/utils/virtual-file-system";
+  import { onDestroy } from "svelte";
   import { nanoid } from "nanoid";
   import { t } from "@/lib/i18n";
   import { iconpack } from "@/lib/utils/automatics-iconpack";
@@ -8,81 +9,60 @@
 
   export let files: VirtualDirectory;
 
-  let invalid = false;
-  let error = "";
-
-  const setError = (msg: string) => {
-    error = msg;
-    invalid = msg.length > 0;
-  };
-
-  function validate(file: Nullable<File>): boolean {
-    if (file == null) {
-      setError("");
-      return false;
-    }
-    if (!MimeType.isMatch("zip", file.type)) {
-      setError("forms.common.error.unsupported-file-format");
-      return false;
-    }
-    setError("");
-    return true;
-  }
-
-  function loadIconPack(file: Nullable<File>): Promise<void> {
-    getModal(id)?.close();
-    if (!validate(file) || file == null) return Promise.resolve();
-
-    return iconpack
-      .loadIconPack(file.arrayBuffer())
-      .then((loaded) => {
-        if (loaded == null) {
-          setError("start-page.load-iconpack.failed-to-load-iconpack");
-          return;
-        }
-        files = loaded;
-      })
-      .catch(() => {
-        setError("start-page.load-iconpack.failed-to-load-iconpack");
-      });
-  }
-
-  async function onFileDrop({ dataTransfer }: DragEvent): Promise<void> {
-    if (!dataTransfer) return;
-    if (dataTransfer.items) {
-      for (const item of dataTransfer.items) {
-        if (item.kind === "file") {
-          await loadIconPack(item.getAsFile());
-          break;
-        }
-      }
-    } else if (dataTransfer.files) {
-      await loadIconPack(dataTransfer.files[0]);
-    }
-  }
-
-  async function onFileChange(event: Event): Promise<void> {
-    if (event.target instanceof HTMLInputElement) {
-      await loadIconPack(event.target.files?.item(0));
-    }
-  }
-
   const id = nanoid();
+  let error = "";
+  let picker: HTMLInputElement;
+  let request = 0;
+  let loading = false;
 
-  function showDropZone(): void {
-    getModal(id)?.open();
+  onDestroy(() => {
+    request++;
+  });
+
+  async function loadIconPack(file: File): Promise<void> {
+    const current = ++request;
+    error = "";
+    loading = true;
+    try {
+      if (!MimeType.isMatch("zip", file.type) && !/\.zip$/i.test(file.name)) {
+        error = "forms.common.error.unsupported-file-format";
+        return;
+      }
+      const loaded = await iconpack.loadIconPack(file.arrayBuffer(), file.name);
+      if (current !== request) return;
+      if (loaded) files = loaded;
+      else error = "start-page.load-iconpack.failed-to-load-iconpack";
+    } catch {
+      if (current === request) error = "start-page.load-iconpack.failed-to-load-iconpack";
+    } finally {
+      if (current === request) loading = false;
+    }
+  }
+
+  function onFileDrop(event: DragEvent): void {
+    getModal(id)?.close();
+    const file = event.dataTransfer?.files.item(0);
+    if (file) void loadIconPack(file);
+  }
+
+  function onFileChange(): void {
+    const file = picker.files?.item(0);
+    picker.value = "";
+    if (file) void loadIconPack(file);
+  }
+
+  function showDropZone(event: DragEvent): void {
+    if (event.dataTransfer?.types.includes("Files")) getModal(id)?.open();
   }
 
   function closeDropZone(event: DragEvent): void {
-    if (event.x <= 0 || event.y <= 0) {
-      getModal(id)?.close();
-    }
+    if (!event.relatedTarget) getModal(id)?.close();
   }
 </script>
 
 <svelte:body on:dragenter|preventDefault={showDropZone} />
 
-<Modal {id}>
+<Modal {id} label={$t("start-page.load-iconpack.drop-to-load-iconpack")}>
   <!-- svelte-ignore a11y-no-static-element-interactions -->
   <div
     class="drop-zone"
@@ -90,7 +70,7 @@
     on:dragover|preventDefault
     on:drop|preventDefault={onFileDrop}
   >
-    <div class="message-wrapper">
+    <div class="message-wrapper pointer-events-none">
       <span class="caption">{$t("start-page.load-iconpack.drop-to-load-iconpack")}</span>
     </div>
   </div>
@@ -99,13 +79,18 @@
 <div class="load-iconpack">
   <h2 class="caption">{$t("start-page.load-iconpack.description")}</h2>
   <div class="load-button-wrapper">
-    <!-- svelte-ignore a11y-no-noninteractive-element-to-interactive-role -->
-    <label class="load-button" role="button" tabindex="0">
-      <span>{$t("start-page.load-iconpack.load-iconpack")}</span>
-      <input class="hidden" accept=".zip,application/zip" on:change={onFileChange} type="file" />
-    </label>
-    {#if invalid && error}
-      <span class="error">{$t(error)}</span>
+    <button class="load-button" type="button" aria-busy={loading} on:click={() => picker.click()}>
+      {$t(loading ? "start-page.load-iconpack.loading" : "start-page.load-iconpack.load-iconpack")}
+    </button>
+    <input
+      bind:this={picker}
+      class="hidden"
+      accept=".zip,application/zip"
+      on:change={onFileChange}
+      type="file"
+    />
+    {#if error}
+      <span class="error" role="alert">{$t(error)}</span>
     {/if}
   </div>
 </div>
@@ -135,6 +120,10 @@
 
   .load-button {
     @apply flex cursor-pointer items-center justify-center gap-x-1 rounded-sm border-2 border-base-color px-2 py-1.5 font-bold text-base-color;
+  }
+
+  .load-button[aria-busy="true"] {
+    cursor: progress;
   }
 
   .load-button:hover {

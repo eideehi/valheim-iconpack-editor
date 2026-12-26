@@ -10,6 +10,7 @@
   import { t } from "@/lib/i18n";
   import { iconpack } from "@/lib/utils/automatics-iconpack";
   import { iconPackEditorContextKey } from "./context";
+  import type { ConfirmDialogApi } from "@/lib/store/modal";
   import ConfirmDialog from "#/modal/ConfirmDialog.svelte";
   import FilesView from "./files-view/FilesView.svelte";
   import JsonEditor from "./iconpack-json-editor/JsonEditor.svelte";
@@ -17,15 +18,11 @@
   import ResizeBar from "./resize-bar/ResizeBar.svelte";
 
   export let files: VirtualDirectory;
+  export let dirty = false;
 
   let filesView: Nullable<HTMLElement> = null;
   let jsonView: Nullable<HTMLElement> = null;
-  let confirmDialog: {
-    ask(
-      text: string,
-      options?: { confirmLabel?: string; danger?: boolean; cancelable?: boolean }
-    ): Promise<boolean>;
-  };
+  let confirmDialog: ConfirmDialogApi;
 
   let json: AutomaticsIconPackJson = iconpack.readIconPackJson(files);
 
@@ -51,11 +48,12 @@
     });
   }
 
-  let dirty = false;
-  $: dirty = !_.isEqual(entry, baseline.entry) || spriteFile !== baseline.spriteFile;
+  let selected: Nullable<AutomaticsJsonEntry> = null;
+  let pending = false;
+  $: dirty = pending || !_.isEqual(entry, baseline.entry) || spriteFile !== baseline.spriteFile;
 
-  let activeEntry: AutomaticsJsonEntry;
-  $: activeEntry = lastSavedEntry != null && !dirty ? lastSavedEntry : entry;
+  $: activeEntry = selected ?? (dirty ? null : lastSavedEntry);
+  $: editing = selected && iconpack.isTargetEqual(selected, entry) ? selected : null;
 
   function confirmDiscard(): Promise<boolean> {
     if (!dirty) return Promise.resolve(true);
@@ -72,17 +70,21 @@
   }
 
   function resetForm(): void {
+    selected = null;
     entry = iconpack.defaultJsonEntry();
     spriteFile = null;
+    pending = false;
     editSession += 1;
     resetBaseline();
   }
 
   async function openEntry(target: AutomaticsJsonEntry): Promise<void> {
     if (!(await confirmDiscard())) return;
-    entry = { ..._.cloneDeep(target) };
+    selected = target;
+    entry = _.cloneDeep(target);
     spriteFile = iconpack.getSpriteFile(files, entry);
     lastSavedEntry = null;
+    pending = false;
     editSession += 1;
     resetBaseline();
   }
@@ -94,7 +96,8 @@
   }
 
   async function deleteEntry(): Promise<void> {
-    const target = _.cloneDeep(entry);
+    if (!editing) return;
+    const target = editing;
     const confirmed = await confirmDialog.ask(
       $t("iconpack-editor.confirm.delete.message", {
         target: targetLabel(target),
@@ -103,49 +106,28 @@
       { confirmLabel: $t("iconpack-editor.confirm.delete.confirm"), danger: true }
     );
     if (!confirmed) return;
-    json = [...iconpack.removeJsonEntry(files, json, target)];
-    files = { ...files };
+    json = iconpack.removeJsonEntry(files, json, target);
+    files = files;
     lastSavedEntry = null;
     resetForm();
   }
 
-  function isSameData(a: ArrayBuffer, b: ArrayBuffer): boolean {
-    if (a.byteLength !== b.byteLength) return false;
-    const bytesA = new Uint8Array(a);
-    const bytesB = new Uint8Array(b);
-    return bytesA.every((byte, i) => byte === bytesB[i]);
-  }
-
-  // Saving adds the sprite by path and replaces any file already there, so a different image under a
-  // path that another entry uses would silently change that entry's icon.
-  function findSpriteConflict(sprite: VirtualFile): Nullable<AutomaticsJsonEntry> {
-    const existing = iconpack.getSpriteFile(files, entry);
-    if (existing == null || existing === sprite || isSameData(existing.data, sprite.data)) {
-      return null;
-    }
-    return json.find(
-      (other) =>
-        !iconpack.isTargetEqual(entry, other) && iconpack.getSpriteFile(files, other) === existing
-    );
-  }
-
   async function saveEntry(): Promise<void> {
     if (!spriteFile) return;
-    const conflict = findSpriteConflict(spriteFile);
-    if (conflict != null) {
+    const result = iconpack.saveJsonEntry(files, json, entry, spriteFile, editing);
+    if ("error" in result) {
       await confirmDialog.ask(
-        $t("iconpack-editor.error.sprite-conflict", {
+        $t("iconpack-editor.error." + result.error, {
           file: entry.sprite.file,
-          target: targetLabel(conflict),
-          interpolation: { escapeValue: false },
+          target: result.conflict ? targetLabel(result.conflict) : "",
         }),
         { cancelable: false }
       );
       return;
     }
-    json = [...iconpack.saveJsonEntry(files, json, entry, spriteFile)];
-    files = { ...files };
-    lastSavedEntry = _.cloneDeep(entry);
+    json = result.json;
+    files = files;
+    lastSavedEntry = result.saved;
     resetForm();
   }
 
@@ -171,7 +153,7 @@
   <FilesView bind:ref={filesView} {files} />
   <ResizeBar positiveDirection="right" ref={filesView} />
   {#key editSession}
-    <JsonEditor bind:entry bind:spriteFile {json} />
+    <JsonEditor bind:pending bind:entry bind:spriteFile overwrite={editing != null} />
   {/key}
   <ResizeBar positiveDirection="left" ref={jsonView} />
   <JsonView bind:ref={jsonView} {activeEntry} {files} {json} {lastSavedEntry} />

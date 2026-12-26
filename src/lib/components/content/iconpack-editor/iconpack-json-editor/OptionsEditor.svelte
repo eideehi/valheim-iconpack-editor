@@ -53,11 +53,6 @@
   function onIconScaleSmallMapChanged({ detail }: CustomEvent<{ value: number }>): void {
     updateOption("iconScaleSmallMap", detail.value);
   }
-
-  $: if (spriteFile == null) {
-    updateOption("iconScaleLargeMap", null);
-    updateOption("iconScaleSmallMap", null);
-  }
 </script>
 
 <div class="options-editor">

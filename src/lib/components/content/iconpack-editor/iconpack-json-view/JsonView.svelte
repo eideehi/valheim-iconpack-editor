@@ -7,14 +7,13 @@
   import { tick } from "svelte";
   import _ from "~lodash";
   import { t } from "@/lib/i18n";
-  import { iconpack } from "@/lib/utils/automatics-iconpack";
   import SearchBar from "#/widget/common/SearchBar.svelte";
   import Entry from "#/content/iconpack-editor/iconpack-json-view/Entry.svelte";
 
   export let ref: Nullable<HTMLElement>;
   export let files: VirtualDirectory;
   export let json: AutomaticsIconPackJson;
-  export let activeEntry: AutomaticsJsonEntry;
+  export let activeEntry: Nullable<AutomaticsJsonEntry>;
   export let lastSavedEntry: Nullable<AutomaticsJsonEntry> = null;
 
   let entriesElement: Nullable<HTMLElement> = null;
@@ -46,7 +45,7 @@
   </div>
   <div bind:this={entriesElement} class="entries">
     {#each sort(json) as entry (entry)}
-      {@const selected = iconpack.isTargetEqual(activeEntry, entry)}
+      {@const selected = activeEntry === entry}
       <div class="entry-wrapper" class:active={isKeywordMatch(entry, searchKeyword)} class:selected>
         <Entry {files} {entry} {selected} />
       </div>
@@ -63,7 +62,7 @@
   @reference "@/assets/styles/app.css";
 
   .json-view {
-    @apply flex w-[clamp(17rem,20vw,20rem)] min-w-[clamp(17rem,20vw,20rem)] flex-col overflow-auto;
+    @apply flex w-[clamp(17rem,20vw,20rem)] max-w-[max(25%,calc(50%_-_13rem))] min-w-[min(12rem,22%)] shrink-0 flex-col overflow-auto;
   }
 
   .search-wrapper {

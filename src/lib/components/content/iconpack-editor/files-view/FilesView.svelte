@@ -16,7 +16,7 @@
   @reference "@/assets/styles/app.css";
 
   .file-tree {
-    @apply flex w-[clamp(17rem,20vw,20rem)] min-w-[clamp(17rem,20vw,20rem)] flex-col overflow-auto;
+    @apply flex w-[clamp(17rem,20vw,20rem)] max-w-[max(25%,calc(50%_-_13rem))] min-w-[min(12rem,22%)] shrink-0 flex-col overflow-auto;
   }
 
   .files {

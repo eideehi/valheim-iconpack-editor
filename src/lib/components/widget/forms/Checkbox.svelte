@@ -28,7 +28,7 @@
 <MarkdownDialogModal {id} markdown={options.help} />
 
 <div class="checkbox">
-  <button type="button" class="checkbox-input" on:click={toggle}>
+  <button type="button" class="checkbox-input" aria-pressed={value} on:click={toggle}>
     <span class="icon">
       {#if value}
         <svelte:component this={$theme === "light" ? CheckedLightIcon : CheckedDarkIcon} />

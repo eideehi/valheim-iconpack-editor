@@ -49,6 +49,7 @@
       options={{
         min: 1,
         max: 3,
+        integer: true,
         help: $t("iconpack-editor.level.help"),
         placeholder: $t("iconpack-editor.level.placeholder"),
       }}

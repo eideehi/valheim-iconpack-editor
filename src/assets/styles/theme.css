@@ -10,7 +10,7 @@
   --app-text-color-light: 144 144 144;
   --app-text-color-dark: 48 48 48;
   --app-text-color-hover: var(--app-text-color-dark);
-  --app-text-color-link: 0 153 255;
+  --app-text-color-link: 0 92 165;
 
   --app-ui-color-white: 230 230 230;
   --app-ui-color-red: 204 0 0;
@@ -31,7 +31,7 @@ html.dark {
   --app-text-color-light: 240 240 240;
   --app-text-color-dark: 144 144 144;
   --app-text-color-hover: var(--app-text-color-light);
-  --app-text-color-link: 0 102 255;
+  --app-text-color-link: 115 191 255;
 
   --app-ui-color-white: 192 192 192;
   --app-ui-color-red: 255 100 100;
@@ -90,7 +90,7 @@ html.dark {
 }
 
 .markdown a {
-  @apply text-link;
+  @apply text-link underline;
 }
 
 .markdown code {

@@ -18,10 +18,13 @@
   let level: number;
 
   let url = "";
+  let data: ArrayBuffer | undefined;
   $: updateUrl(files, entry);
 
   function updateUrl(files: VirtualDirectory, entry: AutomaticsJsonEntry): void {
     const icon = iconpack.getSpriteFile(files, entry);
+    if (data === icon?.data) return;
+    data = icon?.data;
     if (url) URL.revokeObjectURL(url);
     url = icon != null ? URL.createObjectURL(new Blob([icon.data], { type: icon.mimeType })) : "";
   }
@@ -42,7 +45,7 @@
   on:click={() => openEntry(entry)}
 >
   {#if url}
-    <img class="icon" src={url} alt={entry.target.name} />
+    <img class="icon" src={url} loading="lazy" alt="" />
   {/if}
   <span>{name}</span>
   {#if level > 0}

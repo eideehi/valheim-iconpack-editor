@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ConfirmOptions } from "@/lib/store/modal";
   import { nanoid } from "nanoid";
   import { t } from "@/lib/i18n";
   import { getModal } from "#/modal/Modal.svelte";
@@ -15,10 +16,7 @@
   let pending = false;
 
   // Resolves true only when the confirm button is pressed; any other close means cancel.
-  export function ask(
-    text: string,
-    options: { confirmLabel?: string; danger?: boolean; cancelable?: boolean } = {}
-  ): Promise<boolean> {
+  export function ask(text: string, options: ConfirmOptions = {}): Promise<boolean> {
     if (pending) getModal(id)?.close();
     message = text;
     confirmLabel = options.confirmLabel ?? $t("confirm-dialog.ok");
@@ -49,7 +47,7 @@
   }
 </script>
 
-<DialogModal {id}>
+<DialogModal {id} label={message}>
   <div class="confirm-dialog">
     <p class="message">{message}</p>
     <div class="buttons">

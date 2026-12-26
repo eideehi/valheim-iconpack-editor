@@ -17,7 +17,7 @@
   }
 </script>
 
-<button class="directory" on:click={() => (expanded = !expanded)}>
+<button class="directory" aria-expanded={expanded} on:click={() => (expanded = !expanded)}>
   {#if expanded}
     <OpenedFolderIcon class="icon" />
   {:else}

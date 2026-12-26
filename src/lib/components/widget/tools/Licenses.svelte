@@ -19,7 +19,7 @@
   }
 </script>
 
-<Modal {id}>
+<Modal {id} label={$t("licenses.caption")}>
   <div class="modal" use:clickOutside={onClickOutside}>
     <button
       class="close-button"

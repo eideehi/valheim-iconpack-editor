@@ -34,6 +34,8 @@
         "width": "Width",
         "height": "Height"
       },
+      "loading": "Loading image…",
+      "replace": "Replace image",
       "remove": "Remove image"
     },
     "number-input": {
@@ -54,6 +56,7 @@
     "load-iconpack": {
       "description": "Would you like to load an existing icon pack?",
       "load-iconpack": "Load Icon Pack",
+      "loading": "Loading icon pack…",
       "failed-to-load-iconpack": "Failed to load the icon pack.",
       "drop-to-load-iconpack": "When drop a file in the screen, it loads the icon pack."
     }
@@ -66,7 +69,7 @@
     "level": {
       "label": "Level",
       "help": "# Level\n----\nThis is used only for animals and monsters. It does not need to be set for other items or locations. By setting this option, it is possible to assign different icons for animals and monsters according to their level. Note that the state without a star is level 1. One star is level 2, and two stars are level 3.",
-      "placeholder": "If omitted, it will match all levels"
+      "placeholder": "Leave blank for all levels"
     },
     "icon": {
       "label": "Icon",
@@ -84,6 +87,8 @@
       "label": "Icon scale for small map",
       "help": "# Icon scale for small map\n----\nSet the scale of the icons displayed on the mini-map. On the mini-map, icons are resized to 16x16, but by multiplying this display magnification, you can adjust the size of the icons. If the size of the icon is 64x64, setting the display magnification to 4 will make the icon appear as 64x64 even on the mini-map."
     },
+    "resize-files": "File list width",
+    "resize-entries": "Entry list width",
     "add-entry": "Add this content",
     "save-changes": "Save changes",
     "delete-entry": "Delete this entry",
@@ -96,10 +101,14 @@
       "delete": {
         "message": "Delete the entry \"{{target}}\"? This cannot be undone.",
         "confirm": "Delete"
-      }
+      },
+      "export": "The ZIP will not include your unsaved changes. Export saved entries only?"
     },
     "error": {
-      "sprite-conflict": "The icon file \"{{file}}\" is already used by the entry \"{{target}}\" with a different image. Change the file name or sub-directory and save again."
+      "sprite-conflict": "The icon file \"{{file}}\" is already used by the entry \"{{target}}\" with a different image. Change the file name or sub-directory and save again.",
+      "target-conflict": "“{{target}}” already exists. Select that entry from the list to edit it.",
+      "export": "Could not export the ZIP. Please try again.",
+      "path": "Cannot save the icon here. Choose a PNG file name and subdirectory that do not conflict with existing files or folders."
     },
     "export": "Export .zip"
   },

@@ -7,7 +7,7 @@
 </script>
 
 {#if markdown}
-  <DialogModal {id}>
+  <DialogModal {id} label={markdown.split("\n")[0].replace(/^#+\s*/, "")}>
     <div class="markdown">
       {@html new Markdown().render(markdown)}
     </div>

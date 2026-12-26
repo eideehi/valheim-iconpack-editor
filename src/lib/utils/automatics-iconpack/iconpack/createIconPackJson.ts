@@ -6,6 +6,6 @@ export function createIconPackJson(parent?: VirtualDirectory): VirtualFile {
     parent,
     name: "custom-map-icon.json",
     mimeType: MimeTypes.json,
-    data: new ArrayBuffer(0),
+    data: new TextEncoder().encode("[]").buffer,
   });
 }

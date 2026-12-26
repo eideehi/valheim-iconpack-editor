@@ -46,7 +46,7 @@
   }
 
   .input {
-    @apply grow px-1;
+    @apply min-w-0 grow px-1;
   }
 
   .clear-button {

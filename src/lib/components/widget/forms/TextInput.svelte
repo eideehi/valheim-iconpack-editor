@@ -42,7 +42,7 @@
   }
 
   function validate(): void {
-    let isEmpty = !value;
+    const isEmpty = !value?.trim();
     if (isEmpty && options.required) {
       setError("forms.common.error.required");
       return;
@@ -66,7 +66,7 @@
 <div class="input-container" class:disabled={options.disabled}>
   {#if label}
     <div class="label-row">
-      <span class="label">{label}</span>
+      <label class="label" for={id}>{label}</label>
       {#if options.required}
         <span class="required"> {$t("forms.common.required-mark")} </span>
       {/if}
@@ -75,6 +75,9 @@
   <div class="input-row" class:invalid>
     <input
       {...inputOptions}
+      aria-invalid={invalid}
+      aria-describedby={invalid ? id + "-error" : undefined}
+      {id}
       bind:value
       class="input"
       on:focusout={validate}
@@ -99,7 +102,7 @@
     {/if}
   </div>
   {#if invalid && error}
-    <span class="error">{$t(error)}</span>
+    <span class="error" id="{id}-error" role="alert">{$t(error)}</span>
   {/if}
   {#if !options.disabled && options.help}
     <button
@@ -154,7 +157,7 @@
   }
 
   .placeholder {
-    @apply pointer-events-none absolute p-2 opacity-40;
+    @apply pointer-events-none absolute p-2;
   }
 
   .clear-button {

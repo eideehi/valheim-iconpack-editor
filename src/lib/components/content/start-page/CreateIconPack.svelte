@@ -8,7 +8,7 @@
   export let files: VirtualDirectory;
 
   function validateIconPackName(name: Nullable<string>): boolean {
-    if (name == null) return false;
+    if (name == null || /^\.{1,2}$/.test(name.trim())) return false;
     return /^[ a-zA-Z0-9_.+-]+$/g.test(name.trim());
   }
 

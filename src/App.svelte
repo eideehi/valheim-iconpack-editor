@@ -2,23 +2,22 @@
   import type { VirtualDirectory } from "./lib/utils/virtual-file-system";
   import { i18nInitialization } from "./init/i18n";
   import { modal } from "@/lib/store/modal";
-  import Modal from "#/modal/Modal.svelte";
   import AppHeader from "#/content/AppHeader.svelte";
   import StartPage from "#/content/start-page/StartPage.svelte";
   import IconPackEditor from "#/content/iconpack-editor/IconPackEditor.svelte";
 
   let files: VirtualDirectory;
+  let dirty = false;
 </script>
 
-<Modal />
 <div class="valheim-iconpack-editor" class:show-modal={$modal === "show"}>
-  {#await i18nInitialization() then _}
-    <AppHeader {files} />
+  {#await i18nInitialization() then}
+    <AppHeader {files} {dirty} />
     <main class="main">
       {#if files == null}
         <StartPage bind:files />
       {:else}
-        <IconPackEditor bind:files />
+        <IconPackEditor bind:files bind:dirty />
       {/if}
     </main>
   {/await}

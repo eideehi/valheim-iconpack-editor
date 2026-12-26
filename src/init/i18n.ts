@@ -5,6 +5,10 @@ import resourcesToBackend from "i18next-resources-to-backend";
 
 const modules = import.meta.glob(`/src/assets/locales/**/*.json`);
 
+i18next.on("languageChanged", (language) => {
+  document.documentElement.lang = language;
+});
+
 const promise = i18next
   .use(
     resourcesToBackend((language: string, namespace: string) => {
@@ -13,8 +17,7 @@ const promise = i18next
   )
   .use(LanguageDetector)
   .init({
-    debug: true,
-    lng: "en",
+    debug: __DEV_MODE__,
     fallbackLng: "en",
     ns: ["app"],
     defaultNS: "app",
@@ -24,12 +27,6 @@ const promise = i18next
       lookupQuerystring: "lang",
       order: ["querystring", "navigator"],
     },
-  })
-  .then(() => {
-    return i18next.changeLanguage().then((t) => {
-      document.documentElement.setAttribute("lang", i18next.language);
-      return Promise.resolve(t);
-    });
   });
 
 export function i18nInitialization(): Promise<TFunction> {
